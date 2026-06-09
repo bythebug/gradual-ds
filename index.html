@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gradual Data Science — One Concept a Day</title>
+<style>
+  [data-theme="dark"] {
+    --bg: #0f0f0f; --surface: #1a1a1a; --surface2: #242424; --border: #2e2e2e;
+    --text: #e8e8e8; --text2: #aaa; --muted: #555; --accent: #f59e0b;
+    --green: #22c55e; --green-bg: #14532d22;
+    --yellow: #eab308; --yellow-bg: #713f1222;
+    --red: #ef4444; --red-bg: #7f1d1d22;
+    --shadow: 0 1px 3px rgba(0,0,0,0.4);
+  }
+  [data-theme="light"] {
+    --bg: #f4f6f8; --surface: #ffffff; --surface2: #f0f2f5; --border: #dde1e7;
+    --text: #111827; --text2: #4b5563; --muted: #9ca3af; --accent: #d97706;
+    --green: #16a34a; --green-bg: #f0fdf4;
+    --yellow: #d97706; --yellow-bg: #fffbeb;
+    --red: #dc2626; --red-bg: #fef2f2;
+    --shadow: 0 1px 3px rgba(0,0,0,0.08);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; min-height: 100vh; transition: background 0.2s, color 0.2s; }
+
+  .header { background: var(--surface); border-bottom: 1px solid var(--border); padding: 16px 24px; position: sticky; top: 0; z-index: 100; box-shadow: var(--shadow); }
+  .header-inner { max-width: 1000px; margin: 0 auto; }
+  .header-row1 { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; flex-wrap: wrap; gap: 10px; }
+  .logo { font-size: 17px; font-weight: 800; letter-spacing: -0.5px; }
+  .logo span { color: var(--accent); }
+  .tagline { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .header-right { display: flex; align-items: center; gap: 12px; }
+  .overall-count { font-size: 13px; color: var(--text2); white-space: nowrap; }
+  .overall-count strong { color: var(--green); font-size: 16px; font-weight: 700; }
+  .progress-bar-wrap { width: 160px; background: var(--surface2); border-radius: 999px; height: 6px; overflow: hidden; }
+  .progress-bar-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--green)); border-radius: 999px; transition: width 0.4s ease; width: 0%; }
+  .theme-btn { background: var(--surface2); border: 1px solid var(--border); border-radius: 6px; width: 32px; height: 32px; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 15px; transition: background 0.2s; flex-shrink: 0; }
+  .theme-btn:hover { background: var(--border); }
+
+  .header-row2 { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .search-input { background: var(--surface2); border: 1px solid var(--border); border-radius: 7px; padding: 7px 12px; color: var(--text); font-size: 13px; outline: none; width: 210px; transition: border-color 0.2s; }
+  .search-input:focus { border-color: var(--accent); }
+  .search-input::placeholder { color: var(--muted); }
+  .filter-group { display: flex; gap: 4px; }
+  .filter-btn { background: var(--surface2); border: 1px solid var(--border); border-radius: 6px; padding: 6px 12px; color: var(--text2); font-size: 12px; cursor: pointer; transition: all 0.15s; font-family: inherit; }
+  .filter-btn:hover { border-color: var(--accent); color: var(--text); }
+  .filter-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+  .diff-filter-group { display: flex; gap: 4px; }
+  .diff-filter-btn { background: var(--surface2); border: 1px solid var(--border); border-radius: 6px; padding: 6px 10px; font-size: 11px; cursor: pointer; font-family: inherit; transition: all 0.15s; font-weight: 600; }
+  .diff-filter-btn.found { color: var(--green); }
+  .diff-filter-btn.inter { color: var(--yellow); }
+  .diff-filter-btn.adv { color: var(--red); }
+  .diff-filter-btn.active.found { background: var(--green-bg); border-color: var(--green); }
+  .diff-filter-btn.active.inter { background: var(--yellow-bg); border-color: var(--yellow); }
+  .diff-filter-btn.active.adv { background: var(--red-bg); border-color: var(--red); }
+  .reset-btn { background: transparent; border: 1px solid var(--border); border-radius: 6px; padding: 6px 12px; color: var(--muted); font-size: 12px; cursor: pointer; font-family: inherit; transition: all 0.15s; margin-left: auto; }
+  .reset-btn:hover { border-color: var(--red); color: var(--red); }
+
+  .main { max-width: 1000px; margin: 0 auto; padding: 20px 24px; }
+  .stats-row { display: flex; gap: 12px; margin-bottom: 20px; flex-wrap: wrap; }
+  .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 18px; flex: 1; min-width: 120px; box-shadow: var(--shadow); }
+  .stat-label { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 4px; }
+  .stat-value { font-size: 22px; font-weight: 700; }
+  .stat-value.green { color: var(--green); }
+  .stat-value.blue { color: var(--accent); }
+  .stat-value.yellow { color: var(--yellow); }
+
+  .category { margin-bottom: 10px; }
+  .cat-header { display: flex; align-items: center; gap: 10px; padding: 12px 16px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; cursor: pointer; user-select: none; transition: background 0.15s; box-shadow: var(--shadow); }
+  .cat-header:hover { background: var(--surface2); }
+  .category.open .cat-header { border-radius: 10px 10px 0 0; }
+  .cat-chevron { font-size: 9px; color: var(--muted); transition: transform 0.2s; flex-shrink: 0; }
+  .category.open .cat-chevron { transform: rotate(90deg); }
+  .cat-emoji { font-size: 16px; flex-shrink: 0; }
+  .cat-name { font-size: 14px; font-weight: 700; flex: 1; }
+  .cat-subtitle { font-size: 10px; color: var(--muted); font-weight: 400; margin-left: 6px; }
+  .cat-meta { display: flex; align-items: center; gap: 8px; }
+  .cat-done-count { font-size: 12px; color: var(--green); font-weight: 700; }
+  .cat-total-count { font-size: 12px; color: var(--muted); }
+  .cat-bar-wrap { width: 70px; background: var(--surface2); border-radius: 999px; height: 4px; overflow: hidden; }
+  .cat-bar-fill { height: 100%; background: var(--green); border-radius: 999px; transition: width 0.3s; }
+
+  .questions-list { border: 1px solid var(--border); border-top: none; border-radius: 0 0 10px 10px; overflow: hidden; display: none; background: var(--surface); }
+  .category.open .questions-list { display: block; }
+  .q-row { display: flex; align-items: center; gap: 12px; padding: 9px 16px; border-bottom: 1px solid var(--border); transition: background 0.1s; }
+  .q-row:last-child { border-bottom: none; }
+  .q-row:hover { background: var(--surface2); }
+  .q-row.done { opacity: 0.45; }
+  .q-row.hidden { display: none; }
+  .q-checkbox { width: 17px; height: 17px; border-radius: 4px; border: 2px solid var(--border); background: transparent; cursor: pointer; flex-shrink: 0; display: flex; align-items: center; justify-content: center; transition: all 0.15s; font-size: 10px; font-weight: 800; color: #fff; }
+  .q-checkbox:hover { border-color: var(--green); }
+  .q-checkbox.checked { background: var(--green); border-color: var(--green); }
+  .q-order { font-size: 10px; color: var(--muted); width: 24px; text-align: right; flex-shrink: 0; font-family: monospace; }
+  .diff-badge { font-size: 9px; font-weight: 700; padding: 2px 6px; border-radius: 4px; flex-shrink: 0; letter-spacing: 0.3px; text-transform: uppercase; }
+  .diff-badge.F { background: var(--green-bg); color: var(--green); }
+  .diff-badge.I { background: var(--yellow-bg); color: var(--yellow); }
+  .diff-badge.A { background: var(--red-bg); color: var(--red); }
+  .q-title { flex: 1; font-size: 13px; color: var(--text); text-decoration: none; line-height: 1.4; }
+  .q-row.done .q-title { text-decoration: line-through; color: var(--muted); }
+  .q-title:hover { color: var(--accent); }
+  .src-badge { font-size: 10px; font-weight: 600; padding: 2px 7px; border-radius: 4px; flex-shrink: 0; font-family: monospace; }
+  .src-badge.Blog    { background: #1e3a5f22; color: #60a5fa; border: 1px solid #1e3a5f55; }
+  .src-badge.Paper   { background: #4c1d9522; color: #a78bfa; border: 1px solid #4c1d9555; }
+  .src-badge.Course  { background: #78350f22; color: #fb923c; border: 1px solid #78350f55; }
+  .src-badge.Docs    { background: #134e4a22; color: #2dd4bf; border: 1px solid #134e4a55; }
+  .src-badge.Video   { background: #7f1d1d22; color: #f87171; border: 1px solid #7f1d1d55; }
+  .src-badge.Weekend { background: #14532d22; color: #4ade80; border: 1px solid #14532d55; }
+  .src-badge.Week1   { background: #713f1222; color: #fb923c; border: 1px solid #78350f55; }
+  .src-badge.Week2   { background: #4c1d9522; color: #c084fc; border: 1px solid #4c1d9555; }
+  .q-link.build { border-color: var(--green); color: var(--green); }
+  .q-link.build:hover { background: var(--green-bg); border-color: var(--green); color: var(--green); }
+  .q-link { font-size: 11px; color: var(--muted); text-decoration: none; padding: 3px 8px; border: 1px solid var(--border); border-radius: 4px; flex-shrink: 0; transition: all 0.15s; white-space: nowrap; }
+  .q-link:hover { border-color: var(--accent); color: var(--accent); }
+
+  .concept-divider { display: flex; align-items: center; gap: 10px; padding: 6px 16px; background: var(--surface2); border-bottom: 1px solid var(--border); }
+  .concept-label { font-size: 10px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.8px; }
+
+  .empty { text-align: center; padding: 60px 24px; color: var(--muted); display: none; }
+  .empty.show { display: block; }
+  .empty-icon { font-size: 36px; margin-bottom: 10px; }
+  .empty-text { font-size: 14px; }
+  .footer { text-align: center; padding: 32px 24px; color: var(--muted); font-size: 11px; }
+
+  @media (max-width: 600px) {
+    .header { padding: 12px 14px; }
+    .main { padding: 12px 14px; }
+    .progress-bar-wrap { width: 100px; }
+    .q-order { display: none; }
+    .search-input { width: 150px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-inner">
+    <div class="header-row1">
+      <div>
+        <div class="logo">Gradual <span>Data Science</span></div>
+        <div class="tagline">One concept a day. From spreadsheets to production data products.</div>
+      </div>
+      <div class="header-right">
+        <div class="overall-count"><strong id="done-count">0</strong> / <span id="total-count">0</span></div>
+        <div class="progress-bar-wrap"><div class="progress-bar-fill" id="progress-bar"></div></div>
+        <button class="theme-btn" id="theme-btn" title="Toggle theme">🌙</button>
+      </div>
+    </div>
+    <div class="header-row2">
+      <input class="search-input" id="search" type="text" placeholder="Search topics...">
+      <div class="filter-group">
+        <button class="filter-btn active" data-filter="all">All</button>
+        <button class="filter-btn" data-filter="todo">To Do</button>
+        <button class="filter-btn" data-filter="done">Done</button>
+      </div>
+      <div class="diff-filter-group">
+        <button class="diff-filter-btn found" data-diff="F">Foundational</button>
+        <button class="diff-filter-btn inter" data-diff="I">Intermediate</button>
+        <button class="diff-filter-btn adv" data-diff="A">Advanced</button>
+      </div>
+      <button class="reset-btn" id="reset-btn">Reset All</button>
+    </div>
+  </div>
+</div>
+
+<div class="main">
+  <div class="stats-row">
+    <div class="stat-card"><div class="stat-label">Read</div><div class="stat-value green" id="stat-done">0</div></div>
+    <div class="stat-card"><div class="stat-label">Remaining</div><div class="stat-value blue" id="stat-rem">0</div></div>
+    <div class="stat-card"><div class="stat-label">Total</div><div class="stat-value" id="stat-total">0</div></div>
+    <div class="stat-card"><div class="stat-label">Progress</div><div class="stat-value yellow" id="stat-pct">0%</div></div>
+  </div>
+  <div id="categories"></div>
+  <div class="empty" id="empty-state"><div class="empty-icon">🔍</div><div class="empty-text">No topics match your filters.</div></div>
+  <div class="footer">Read slow. Analyse deeply. Tell the story the data is hiding. &nbsp;·&nbsp; Updated through June 2025 &nbsp;·&nbsp; Created by <a href="https://www.linkedin.com/in/bythebug" target="_blank" rel="noopener" style="color:var(--accent);text-decoration:none;">bythebug</a></div>
+</div>
+
+<script>
+const DATA = [
+  {
+    id: 'python', emoji: '🐍', name: 'Python for Data Analysis',
+    subtitle: 'the toolkit every data scientist uses every single day',
+    concepts: [
+      { name: 'Python Basics', items: [
+        { title: 'Python for Everybody — Dr. Chuck (free, beginner-friendly)', src: 'Course', diff: 'F', url: 'https://www.py4e.com/' },
+        { title: 'Python Official Tutorial — data types, functions, loops', src: 'Docs', diff: 'F', url: 'https://docs.python.org/3/tutorial/' },
+        { title: 'List Comprehensions, Generators, and Iterators', src: 'Blog', diff: 'F', url: 'https://realpython.com/list-comprehension-python/' },
+        { title: 'Python Environments: venv, conda, and why they matter', src: 'Blog', diff: 'F', url: 'https://realpython.com/python-virtual-environments-a-primer/' },
+      ]},
+      { name: 'NumPy', items: [
+        { title: 'NumPy Quickstart — arrays, vectorization, broadcasting', src: 'Docs', diff: 'F', url: 'https://numpy.org/doc/stable/user/quickstart.html' },
+        { title: 'The Visual Guide to NumPy — Jay Alammar', src: 'Blog', diff: 'F', url: 'https://jalammar.github.io/visual-numpy/' },
+        { title: 'Broadcasting Rules: How NumPy Handles Shape Mismatches', src: 'Docs', diff: 'I', url: 'https://numpy.org/doc/stable/user/basics.broadcasting.html' },
+      ]},
+      { name: 'Pandas', items: [
+        { title: 'Pandas Getting Started — DataFrames, Series, indexing', src: 'Docs', diff: 'F', url: 'https://pandas.pydata.org/docs/getting_started/intro_tutorials/' },
+        { title: '10 Minutes to Pandas — the official cheat-sheet tutorial', src: 'Docs', diff: 'F', url: 'https://pandas.pydata.org/docs/user_guide/10min.html' },
+        { title: 'GroupBy: Split → Apply → Combine', src: 'Docs', diff: 'F', url: 'https://pandas.pydata.org/docs/user_guide/groupby.html' },
+        { title: 'Merging, Joining, and Concatenating DataFrames', src: 'Docs', diff: 'F', url: 'https://pandas.pydata.org/docs/user_guide/merging.html' },
+        { title: 'Handling Missing Data: dropna, fillna, and imputation', src: 'Docs', diff: 'F', url: 'https://pandas.pydata.org/docs/user_guide/missing_data.html' },
+        { title: 'Pandas Performance: Apply vs Vectorization vs Cython', src: 'Blog', diff: 'I', url: 'https://pandas.pydata.org/docs/user_guide/enhancingperf.html' },
+      ]},
+      { name: 'Jupyter', items: [
+        { title: 'JupyterLab: The Modern Notebook Interface', src: 'Docs', diff: 'F', url: 'https://jupyterlab.readthedocs.io/en/stable/getting_started/overview.html' },
+        { title: 'Notebook Best Practices: Structure That Others Can Follow', src: 'Blog', diff: 'F', url: 'https://drivendata.github.io/cookiecutter-data-science/' },
+        { title: 'Magic Commands: %timeit, %matplotlib inline, %%bash', src: 'Docs', diff: 'F', url: 'https://ipython.readthedocs.io/en/stable/interactive/magics.html' },
+      ]},
+    ]
+  },
+
+  {
+    id: 'stats', emoji: '📐', name: 'Statistics & Probability',
+    subtitle: 'the math you need — no more, no less',
+    concepts: [
+      { name: 'Descriptive Statistics', items: [
+        { title: 'Statistics Fundamentals — StatQuest with Josh Starmer', src: 'Video', diff: 'F', url: 'https://www.youtube.com/playlist?list=PLblh5JKOoLUK0FLuzwntyYI10UQFUhsY9' },
+        { title: 'Mean, Median, Mode: When Each Measure Misleads You', src: 'Blog', diff: 'F', url: 'https://statisticsbyjim.com/basics/measures-central-tendency/' },
+        { title: 'Variance and Standard Deviation: Measuring Spread', src: 'Blog', diff: 'F', url: 'https://statisticsbyjim.com/basics/variance-standard-deviation/' },
+        { title: 'Distributions: Normal, Poisson, Binomial — which and when', src: 'Blog', diff: 'F', url: 'https://statisticsbyjim.com/probability/probability-distributions/' },
+      ]},
+      { name: 'Probability', items: [
+        { title: 'Conditional Probability and Bayes\' Theorem — visualized', src: 'Video', diff: 'F', url: 'https://www.youtube.com/watch?v=HZGCoVF3YvM' },
+        { title: 'The Law of Large Numbers and the Central Limit Theorem', src: 'Blog', diff: 'F', url: 'https://statisticsbyjim.com/hypothesis-testing/central-limit-theorem/' },
+        { title: 'Expected Value and Variance of Random Variables', src: 'Blog', diff: 'I', url: 'https://www.khanacademy.org/math/statistics-probability/random-variables-stats-library' },
+      ]},
+      { name: 'Inferential Statistics', items: [
+        { title: 'Hypothesis Testing: p-values, t-tests, and What They Mean', src: 'Blog', diff: 'I', url: 'https://statisticsbyjim.com/hypothesis-testing/hypothesis-tests-significance-levels-alpha-p-values/' },
+        { title: 'Confidence Intervals: What They Actually Tell You', src: 'Blog', diff: 'I', url: 'https://statisticsbyjim.com/hypothesis-testing/confidence-interval/' },
+        { title: 'A/B Testing: The Statistics Behind Experiments', src: 'Blog', diff: 'I', url: 'https://www.evanmiller.org/how-not-to-run-an-ab-test.html' },
+        { title: 'Common Statistical Mistakes Data Scientists Make', src: 'Blog', diff: 'I', url: 'https://statisticsbyjim.com/hypothesis-testing/failing-reject-null-hypothesis/' },
+        { title: 'Correlation vs Causation: Why This Actually Matters', src: 'Blog', diff: 'I', url: 'https://www.tylervigen.com/spurious-correlations' },
+      ]},
+    ]
+  },
+
+  {
+    id: 'sql', emoji: '🗄️', name: 'SQL & Databases',
+    subtitle: 'the language of data — every data job requires this',
+    concepts: [
+      { name: 'SQL Foundations', items: [
+        { title: 'SQLZoo: Interactive SQL Tutorial from Scratch', src: 'Course', diff: 'F', url: 'https://sqlzoo.net/wiki/SQL_Tutorial' },
+        { title: 'Mode SQL Tutorial: SELECT, WHERE, GROUP BY, JOIN', src: 'Course', diff: 'F', url: 'https://mode.com/sql-tutorial/' },
+        { title: 'SELECT, FROM, WHERE — the anatomy of every query', src: 'Docs', diff: 'F', url: 'https://www.postgresql.org/docs/current/tutorial-select.html' },
+        { title: 'Aggregations: COUNT, SUM, AVG, MIN, MAX + GROUP BY', src: 'Blog', diff: 'F', url: 'https://mode.com/sql-tutorial/sql-aggregate-functions/' },
+        { title: 'JOINs: INNER, LEFT, RIGHT, FULL — with visual diagrams', src: 'Blog', diff: 'F', url: 'https://joins.spathon.com/' },
+      ]},
+      { name: 'Intermediate SQL', items: [
+        { title: 'Window Functions: ROW_NUMBER, RANK, LAG, LEAD', src: 'Blog', diff: 'I', url: 'https://mode.com/sql-tutorial/sql-window-functions/' },
+        { title: 'CTEs: WITH Clauses for Readable Complex Queries', src: 'Blog', diff: 'I', url: 'https://mode.com/sql-tutorial/sql-with-clause/' },
+        { title: 'Subqueries: When to Use Them and When to Avoid Them', src: 'Blog', diff: 'I', url: 'https://mode.com/sql-tutorial/sql-subqueries/' },
+        { title: 'CASE WHEN: Conditional Logic Inside Queries', src: 'Blog', diff: 'F', url: 'https://mode.com/sql-tutorial/sql-case/' },
+        { title: 'Date and Time Functions: the Most-Used SQL Skill Nobody Teaches', src: 'Blog', diff: 'I', url: 'https://mode.com/sql-tutorial/sql-datetime-format/' },
+      ]},
+      { name: 'Modern Data Warehouses', items: [
+        { title: 'BigQuery: Google\'s Serverless Data Warehouse Quickstart', src: 'Docs', diff: 'I', url: 'https://cloud.google.com/bigquery/docs/quickstarts/query-public-dataset-console' },
+        { title: 'Snowflake Quickstart: Loading and Querying Data', src: 'Docs', diff: 'I', url: 'https://quickstarts.snowflake.com/guide/getting_started_with_snowflake/' },
+        { title: 'dbt: Transform Data in Your Warehouse Using SQL', src: 'Docs', diff: 'I', url: 'https://docs.getdbt.com/docs/introduction' },
+        { title: 'Query Optimization: EXPLAIN, indexes, and partitioning', src: 'Blog', diff: 'A', url: 'https://use-the-index-luke.com/' },
+      ]},
+    ]
+  },
+
+  {
+    id: 'viz', emoji: '📈', name: 'Data Visualization',
+    subtitle: 'communicate findings so non-technical stakeholders actually act on them',
+    concepts: [
+      { name: 'Matplotlib & Seaborn', items: [
+        { title: 'Matplotlib Pyplot Tutorial — the foundation of Python viz', src: 'Docs', diff: 'F', url: 'https://matplotlib.org/stable/tutorials/introductory/pyplot.html' },
+        { title: 'Seaborn: Statistical Data Visualization in One Line', src: 'Docs', diff: 'F', url: 'https://seaborn.pydata.org/tutorial.html' },
+        { title: 'Choosing the Right Chart Type — a decision tree', src: 'Blog', diff: 'F', url: 'https://www.data-to-viz.com/' },
+        { title: 'Common Visualization Mistakes and How to Fix Them', src: 'Blog', diff: 'F', url: 'https://www.storytellingwithdata.com/blog/2020/8/6/what-is-a-pie-chart' },
+      ]},
+      { name: 'Interactive Visualizations', items: [
+        { title: 'Plotly Express: Interactive Charts in 3 Lines of Python', src: 'Docs', diff: 'F', url: 'https://plotly.com/python/plotly-express/' },
+        { title: 'Altair: Declarative Visualization for Jupyter', src: 'Docs', diff: 'I', url: 'https://altair-viz.github.io/getting_started/overview.html' },
+        { title: 'Streamlit: Turn a Python Script into a Data App', src: 'Docs', diff: 'I', url: 'https://docs.streamlit.io/get-started/tutorials/create-an-app' },
+      ]},
+      { name: 'BI Tools', items: [
+        { title: 'Tableau Public: Learn Tableau for Free', src: 'Docs', diff: 'I', url: 'https://public.tableau.com/en-us/s/resources' },
+        { title: 'Looker Studio (formerly Data Studio): Free BI from Google', src: 'Docs', diff: 'F', url: 'https://lookerstudio.google.com/navigation/reporting' },
+        { title: 'Metabase: Open-Source BI for Internal Dashboards', src: 'Docs', diff: 'I', url: 'https://www.metabase.com/docs/latest/getting-started' },
+        { title: 'Storytelling with Data: The Book Summary', src: 'Blog', diff: 'F', url: 'https://www.storytellingwithdata.com/blog/2020/5/27/what-is-storytelling-with-data' },
+      ]},
+    ]
+  },
+
+  {
+    id: 'eda', emoji: '🔎', name: 'Exploratory Data Analysis',
+    subtitle: 'the workflow that turns raw data into understanding',
+    concepts: [
+      { name: 'EDA Workflow', items: [
+        { title: 'Exploratory Data Analysis — what it is and how to do it', src: 'Blog', diff: 'F', url: 'https://www.ibm.com/topics/exploratory-data-analysis' },
+        { title: 'Pandas Profiling / ydata-profiling: Instant EDA Reports', src: 'Docs', diff: 'F', url: 'https://docs.profiling.ydata.ai/latest/' },
+        { title: 'SweetViz: One-Line EDA Comparison Reports', src: 'Docs', diff: 'F', url: 'https://github.com/fbdesignpro/sweetviz' },
+        { title: 'EDA on the Titanic Dataset — classic walkthrough', src: 'Blog', diff: 'F', url: 'https://www.kaggle.com/code/startupsci/titanic-data-science-solutions' },
+      ]},
+      { name: 'Data Cleaning', items: [
+        { title: 'Missing Data Patterns: MCAR, MAR, MNAR', src: 'Blog', diff: 'I', url: 'https://www.statsmodels.org/stable/imputation.html' },
+        { title: 'Outlier Detection: IQR, Z-Score, and Isolation Forest', src: 'Blog', diff: 'I', url: 'https://scikit-learn.org/stable/modules/outlier_detection.html' },
+        { title: 'Dealing with Duplicates, Wrong Types, and Inconsistent Categories', src: 'Blog', diff: 'F', url: 'https://realpython.com/python-data-cleaning-numpy-pandas/' },
+        { title: 'Regular Expressions for Data Cleaning in Python', src: 'Blog', diff: 'I', url: 'https://realpython.com/regex-python/' },
+      ]},
+      { name: 'Feature Understanding', items: [
+        { title: 'Correlation Heatmaps: Finding Relationships in Data', src: 'Blog', diff: 'F', url: 'https://seaborn.pydata.org/examples/many_pairwise_correlations.html' },
+        { title: 'Pairplots and Distributions: Know Your Data Before Modeling', src: 'Docs', diff: 'F', url: 'https://seaborn.pydata.org/tutorial/distributions.html' },
+        { title: 'Class Imbalance: How to Detect and Handle It', src: 'Blog', diff: 'I', url: 'https://machinelearningmastery.com/tactics-to-combat-imbalanced-classes-in-your-machine-learning-dataset/' },
+      ]},
+    ]
+  },
+
+  {
+    id: 'ml', emoji: '🤖', name: 'Machine Learning with Scikit-Learn',
+    subtitle: 'the algorithms every data scientist must know cold',
+    concepts: [
+      { name: 'Foundations', items: [
+        { title: 'Scikit-Learn Getting Started — fit, predict, score', src: 'Docs', diff: 'F', url: 'https://scikit-learn.org/stable/getting_started.html' },
+        { title: 'The Bias-Variance Tradeoff — explained visually', src: 'Blog', diff: 'F', url: 'https://www.youtube.com/watch?v=EuBBz3bI-aA' },
+        { title: 'Train/Validation/Test Split: The Golden Rule of ML', src: 'Blog', diff: 'F', url: 'https://scikit-learn.org/stable/modules/cross_validation.html' },
+        { title: 'Scikit-Learn API Design: Estimators, Transformers, Pipelines', src: 'Docs', diff: 'F', url: 'https://scikit-learn.org/stable/developers/develop.html' },
+      ]},
+      { name: 'Supervised Learning', items: [
+        { title: 'Linear Regression: Assumptions, OLS, Interpretation', src: 'Blog', diff: 'F', url: 'https://scikit-learn.org/stable/modules/linear_model.html' },
+        { title: 'Logistic Regression: Classification from Scratch', src: 'Blog', diff: 'F', url: 'https://realpython.com/logistic-regression-python/' },
+        { title: 'Decision Trees: Gini Impurity and Information Gain', src: 'Video', diff: 'F', url: 'https://www.youtube.com/watch?v=_L39rN6gz7Y' },
+        { title: 'Random Forests: Bagging + Feature Randomness', src: 'Video', diff: 'I', url: 'https://www.youtube.com/watch?v=J4Wdy0Wc_xQ' },
+        { title: 'Support Vector Machines: Margin Maximization', src: 'Video', diff: 'I', url: 'https://www.youtube.com/watch?v=efR1C6CvhmE' },
+        { title: 'k-Nearest Neighbors: The Lazy Learner', src: 'Blog', diff: 'F', url: 'https://scikit-learn.org/stable/modules/neighbors.html' },
+      ]},
+      { name: 'Unsupervised Learning', items: [
+        { title: 'K-Means Clustering: Finding Natural Groups in Data', src: 'Video', diff: 'I', url: 'https://www.youtube.com/watch?v=4b5d3muPQmA' },
+        { title: 'PCA: Dimensionality Reduction for High-Dimensional Data', src: 'Video', diff: 'I', url: 'https://www.youtube.com/watch?v=FgakZw6K1QQ' },
+        { title: 'DBSCAN: Density-Based Clustering for Irregular Shapes', src: 'Blog', diff: 'I', url: 'https://scikit-learn.org/stable/modules/clustering.html#dbscan' },
+        { title: 'UMAP: Better Dimensionality Reduction for Visualization', src: 'Docs', diff: 'A', url: 'https://umap-learn.readthedocs.io/en/latest/' },
+      ]},
+    ]
+  },
+
+  {
+    id: 'feature-engineering', emoji: '🧹', name: 'Feature Engineering',
+    subtitle: 'the craft that separates good models from great ones',
+    concepts: [
+      { name: 'Encoding', items: [
+        { title: 'One-Hot vs Label vs Ordinal Encoding — when to use each', src: 'Blog', diff: 'F', url: 'https://scikit-learn.org/stable/modules/preprocessing.html#encoding-categorical-features' },
+        { title: 'Target Encoding: Encode Categories with the Outcome', src: 'Blog', diff: 'I', url: 'https://www.kaggle.com/code/ryanholbrook/target-encoding' },
+        { title: 'Embeddings for High-Cardinality Categoricals', src: 'Blog', diff: 'A', url: 'https://www.fast.ai/posts/2018-04-29-categorical-embeddings.html' },
+      ]},
+      { name: 'Scaling & Transformation', items: [
+        { title: 'StandardScaler vs MinMaxScaler vs RobustScaler', src: 'Docs', diff: 'F', url: 'https://scikit-learn.org/stable/modules/preprocessing.html#standardization-or-mean-removal-and-variance-scaling' },
+        { title: 'Log Transforms: Handling Skewed Distributions', src: 'Blog', diff: 'F', url: 'https://www.kaggle.com/code/ryanholbrook/creating-features' },
+        { title: 'Polynomial Features: Capturing Non-Linear Relationships', src: 'Docs', diff: 'I', url: 'https://scikit-learn.org/stable/modules/preprocessing.html#generating-polynomial-features' },
+      ]},
+      { name: 'Creating New Features', items: [
+        { title: 'Feature Creation from Domain Knowledge — the most powerful technique', src: 'Blog', diff: 'I', url: 'https://www.kaggle.com/code/ryanholbrook/creating-features' },
+        { title: 'Date and Time Features: Year, Month, Day, Hour, Weekday', src: 'Blog', diff: 'F', url: 'https://www.kaggle.com/code/ryanholbrook/creating-features' },
+        { title: 'Interaction Features: Multiply, Divide, Combine Columns', src: 'Blog', diff: 'I', url: 'https://www.kaggle.com/learn/feature-engineering' },
+        { title: 'Kaggle Feature Engineering Mini-Course — free, 5 lessons', src: 'Course', diff: 'I', url: 'https://www.kaggle.com/learn/feature-engineering' },
+      ]},
+    ]
+  },
+
+  {
+    id: 'model-eval', emoji: '✅', name: 'Model Evaluation & Validation',
+    subtitle: 'know if your model actually works — before it goes to production',
+    concepts: [
+      { name: 'Metrics', items: [
+        { title: 'Classification Metrics: Accuracy, Precision, Recall, F1', src: 'Blog', diff: 'F', url: 'https://scikit-learn.org/stable/modules/model_evaluation.html#classification-metrics' },
+        { title: 'ROC-AUC: The Gold Standard for Binary Classification', src: 'Video', diff: 'F', url: 'https://www.youtube.com/watch?v=4jRBRDbJemM' },
+        { title: 'Regression Metrics: RMSE, MAE, R², MAPE', src: 'Blog', diff: 'F', url: 'https://scikit-learn.org/stable/modules/model_evaluation.html#regression-metrics' },
+        { title: 'Confusion Matrix: Visualizing Classification Errors', src: 'Docs', diff: 'F', url: 'https://scikit-learn.org/stable/modules/generated/sklearn.metrics.confusion_matrix.html' },
+      ]},
+      { name: 'Validation Strategies', items: [
+        { title: 'k-Fold Cross-Validation: The Right Way to Estimate Performance', src: 'Docs', diff: 'I', url: 'https://scikit-learn.org/stable/modules/cross_validation.html' },
+        { title: 'Stratified K-Fold for Imbalanced Classes', src: 'Docs', diff: 'I', url: 'https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.StratifiedKFold.html' },
+        { title: 'Time Series Cross-Validation: Walk-Forward Validation', src: 'Blog', diff: 'I', url: 'https://scikit-learn.org/stable/modules/cross_validation.html#time-series-split' },
+        { title: 'Data Leakage: The Silent Killer of ML Projects', src: 'Blog', diff: 'I', url: 'https://www.kaggle.com/code/alexisbcook/data-leakage' },
+      ]},
+      { name: 'Hyperparameter Tuning', items: [
+        { title: 'Grid Search vs Random Search vs Bayesian Optimization', src: 'Docs', diff: 'I', url: 'https://scikit-learn.org/stable/modules/grid_search.html' },
+        { title: 'Optuna: State-of-the-Art Hyperparameter Tuning', src: 'Docs', diff: 'I', url: 'https://optuna.readthedocs.io/en/stable/tutorial/10_key_features/001_first.html' },
+      ]},
+    ]
+  },
+
+  {
+    id: 'advanced-ml', emoji: '🌲', name: 'Advanced ML & Gradient Boosting',
+    subtitle: 'the algorithms that win Kaggle competitions and land jobs',
+    concepts: [
+      { name: 'Gradient Boosting', items: [
+        { title: 'Gradient Boosting from Scratch — StatQuest', src: 'Video', diff: 'I', url: 'https://www.youtube.com/watch?v=3CC4N4z3GJc' },
+        { title: 'XGBoost: The Algorithm That Won Kaggle for 3 Years', src: 'Docs', diff: 'I', url: 'https://xgboost.readthedocs.io/en/stable/get_started.html' },
+        { title: 'LightGBM: Faster Gradient Boosting for Large Datasets', src: 'Docs', diff: 'I', url: 'https://lightgbm.readthedocs.io/en/stable/Quick-Start.html' },
+        { title: 'CatBoost: Gradient Boosting for Categorical Features', src: 'Docs', diff: 'I', url: 'https://catboost.ai/en/docs/concepts/python-quickstart' },
+        { title: 'XGBoost vs LightGBM vs CatBoost — when to use each', src: 'Blog', diff: 'I', url: 'https://neptune.ai/blog/xgboost-vs-lightgbm' },
+      ]},
+      { name: 'Interpretability (SHAP)', items: [
+        { title: 'SHAP Values: Explaining Any ML Model\'s Predictions', src: 'Docs', diff: 'I', url: 'https://shap.readthedocs.io/en/latest/example_notebooks/overviews/An%20introduction%20to%20explainable%20AI%20with%20Shapley%20values.html' },
+        { title: 'LIME: Local Interpretable Model-Agnostic Explanations', src: 'Blog', diff: 'I', url: 'https://github.com/marcotcr/lime' },
+        { title: 'Feature Importance: Permutation vs Gain vs SHAP', src: 'Blog', diff: 'I', url: 'https://machinelearningmastery.com/calculate-feature-importance-with-python/' },
+      ]},
+      { name: 'Time Series', items: [
+        { title: 'Time Series Forecasting with Python — basics to ARIMA', src: 'Blog', diff: 'I', url: 'https://otexts.com/fpp3/' },
+        { title: 'Prophet: Facebook\'s Forecasting Library', src: 'Docs', diff: 'I', url: 'https://facebook.github.io/prophet/docs/quick_start.html' },
+        { title: 'Statsmodels: ARIMA, SARIMA, and Exponential Smoothing', src: 'Docs', diff: 'A', url: 'https://www.statsmodels.org/stable/tsa.html' },
+      ]},
+    ]
+  },
+
+  {
+    id: 'mlops', emoji: '⚙️', name: 'MLOps & Productionization',
+    subtitle: 'take models off your laptop and into real systems',
+    concepts: [
+      { name: 'Experiment Tracking', items: [
+        { title: 'MLflow: Track Experiments, Parameters, and Metrics', src: 'Docs', diff: 'I', url: 'https://mlflow.org/docs/latest/getting-started/intro-quickstart/index.html' },
+        { title: 'Weights & Biases: Experiment Tracking for Teams', src: 'Docs', diff: 'I', url: 'https://docs.wandb.ai/quickstart' },
+        { title: 'DVC: Data Version Control — Git for Datasets', src: 'Docs', diff: 'I', url: 'https://dvc.org/doc/start' },
+      ]},
+      { name: 'Serving Models', items: [
+        { title: 'FastAPI + Uvicorn: Serve a Model as a REST API', src: 'Docs', diff: 'I', url: 'https://fastapi.tiangolo.com/' },
+        { title: 'BentoML: Package and Deploy ML Models', src: 'Docs', diff: 'I', url: 'https://docs.bentoml.com/en/latest/get-started/quickstart.html' },
+        { title: 'Docker for Data Scientists: Containerize Your Model', src: 'Blog', diff: 'I', url: 'https://docs.docker.com/guides/getting-started/' },
+      ]},
+      { name: 'Monitoring', items: [
+        { title: 'Data Drift: Detecting When Your Model Goes Stale', src: 'Blog', diff: 'I', url: 'https://evidentlyai.com/blog/ml-monitoring-data-drift' },
+        { title: 'Evidently AI: Open-Source ML Monitoring', src: 'Docs', diff: 'I', url: 'https://docs.evidentlyai.com/' },
+        { title: 'Whylogs: Lightweight Data Logging for ML', src: 'Docs', diff: 'A', url: 'https://whylogs.readthedocs.io/en/stable/' },
+      ]},
+    ]
+  },
+
+  {
+    id: 'projects', emoji: '🛠️', name: 'Projects',
+    subtitle: 'build things that go in your portfolio — not in a notebook nobody reads',
+    concepts: [
+      { name: 'Weekend — ship in 2 days', items: [
+        { title: 'End-to-End EDA Report on a Kaggle Dataset (with writeup)', src: 'Weekend', diff: 'F', btn: 'Build →', url: 'https://www.kaggle.com/datasets' },
+        { title: 'Customer Churn Predictor with Logistic Regression + SHAP', src: 'Weekend', diff: 'F', btn: 'Build →', url: 'https://www.kaggle.com/datasets/blastchar/telco-customer-churn' },
+        { title: 'Interactive Dashboard: COVID / Stock / Sports Data in Streamlit', src: 'Weekend', diff: 'F', btn: 'Build →', url: 'https://docs.streamlit.io/get-started/tutorials/create-an-app' },
+        { title: 'SQL Analytics Project: Answer 10 Business Questions on a Public DB', src: 'Weekend', diff: 'F', btn: 'Build →', url: 'https://mode.com/sql-tutorial/' },
+      ]},
+      { name: 'Week — production quality', items: [
+        { title: 'House Price Predictor: Full Pipeline from EDA to Deployment', src: 'Week1', diff: 'I', btn: 'Build →', url: 'https://www.kaggle.com/competitions/house-prices-advanced-regression-techniques' },
+        { title: 'Sentiment Analysis API: Fine-Tune + Serve with FastAPI', src: 'Week1', diff: 'I', btn: 'Build →', url: 'https://huggingface.co/docs/transformers/training' },
+        { title: 'Recommendation System: Collaborative Filtering on MovieLens', src: 'Week1', diff: 'I', btn: 'Build →', url: 'https://grouplens.org/datasets/movielens/' },
+        { title: 'Time Series Forecast: Predict Sales with Prophet + Streamlit UI', src: 'Week1', diff: 'I', btn: 'Build →', url: 'https://facebook.github.io/prophet/docs/quick_start.html' },
+      ]},
+      { name: 'Ambitious — Kaggle + portfolio anchor', items: [
+        { title: 'Compete in a Kaggle Tabular Competition (top 20% target)', src: 'Week2', diff: 'A', btn: 'Build →', url: 'https://www.kaggle.com/competitions' },
+        { title: 'A/B Test Simulator: Design, Run, Analyze a Full Experiment', src: 'Week2', diff: 'A', btn: 'Build →', url: 'https://www.evanmiller.org/how-not-to-run-an-ab-test.html' },
+        { title: 'Fraud Detection Pipeline with Imbalanced Data + MLflow Tracking', src: 'Week2', diff: 'A', btn: 'Build →', url: 'https://www.kaggle.com/datasets/mlg-ulb/creditcardfraud' },
+        { title: 'End-to-End ML System: dbt + BigQuery + Model Serving + Monitoring', src: 'Week2', diff: 'A', btn: 'Build →', url: 'https://docs.getdbt.com/docs/introduction' },
+      ]},
+    ]
+  },
+
+  {
+    id: 'getting-hired', emoji: '💼', name: 'Getting Hired',
+    subtitle: 'what data science hiring actually looks like in 2025',
+    concepts: [
+      { name: 'Job Boards', items: [
+        { title: 'Wellfound (AngelList) — filter by "data science"', src: 'Docs', diff: 'F', url: 'https://wellfound.com/jobs' },
+        { title: 'Kaggle Jobs Board — roles from companies that respect DS', src: 'Docs', diff: 'F', url: 'https://www.kaggle.com/jobs' },
+        { title: 'DataJobs.com — dedicated data science job board', src: 'Docs', diff: 'F', url: 'https://datajobs.com/' },
+        { title: 'LinkedIn: "Data Scientist" + "Junior" or "Entry Level"', src: 'Docs', diff: 'F', url: 'https://www.linkedin.com/jobs/' },
+      ]},
+      { name: 'Interview Prep', items: [
+        { title: 'Ace the Data Science Interview — the book most use to prep', src: 'Blog', diff: 'I', url: 'https://www.acethedatascienceinterview.com/' },
+        { title: 'LeetCode SQL 50: The Core SQL Interview Questions', src: 'Course', diff: 'I', url: 'https://leetcode.com/studyplan/top-sql-50/' },
+        { title: 'Statistics Interview Questions — what you will actually be asked', src: 'Blog', diff: 'I', url: 'https://www.interviewquery.com/p/statistics-interview-questions' },
+        { title: 'A/B Testing Interview Questions: Design + Analyze', src: 'Blog', diff: 'I', url: 'https://www.interviewquery.com/p/ab-testing-interview-questions' },
+        { title: 'ML Interview Questions: Algorithms, Metrics, and Trade-offs', src: 'Blog', diff: 'I', url: 'https://www.interviewquery.com/p/machine-learning-interview-questions' },
+        { title: 'Take-Home Case Studies: How to Structure Your Answer', src: 'Blog', diff: 'I', url: 'https://www.interviewquery.com/p/data-science-take-home-challenges' },
+      ]},
+      { name: 'Portfolio & Community', items: [
+        { title: 'Kaggle Competitions: Your Public Leaderboard IS Your Resume', src: 'Docs', diff: 'F', url: 'https://www.kaggle.com/competitions' },
+        { title: 'Write About Your Projects on Medium or Towards Data Science', src: 'Blog', diff: 'F', url: 'https://towardsdatascience.com/' },
+        { title: 'Data Science Salary Guide 2025 — know your worth', src: 'Blog', diff: 'F', url: 'https://www.levels.fyi/t/data-scientist' },
+        { title: 'Towards Data Science: The Best Practitioner Writing on DS', src: 'Blog', diff: 'F', url: 'https://towardsdatascience.com/' },
+      ]},
+    ]
+  }
+];
+
+// ── State ──────────────────────────────────────────────────────────────────────
+const KEY = 'gradual-ds-v1';
+let done = new Set(JSON.parse(localStorage.getItem(KEY) || '[]'));
+let activeFilter = 'all';
+let activeDiff = null;
+let searchQ = '';
+
+// ── Build DOM ──────────────────────────────────────────────────────────────────
+function buildId(catId, cIdx, iIdx) { return `${catId}:${cIdx}:${iIdx}`; }
+
+function renderAll() {
+  const container = document.getElementById('categories');
+  container.innerHTML = '';
+
+  DATA.forEach(cat => {
+    const el = document.createElement('div');
+    el.className = 'category';
+    el.id = 'cat-' + cat.id;
+
+    let allItems = [];
+    cat.concepts.forEach((c, ci) => c.items.forEach((item, ii) => allItems.push({ item, ci, ii })));
+    const total = allItems.length;
+    const doneCount = allItems.filter(({ item, ci, ii }) => done.has(buildId(cat.id, ci, ii))).length;
+
+    el.innerHTML = `
+      <div class="cat-header" onclick="toggleCat('${cat.id}')">
+        <span class="cat-chevron">▶</span>
+        <span class="cat-emoji">${cat.emoji}</span>
+        <span class="cat-name">${cat.name}<span class="cat-subtitle">${cat.subtitle}</span></span>
+        <div class="cat-meta">
+          <span class="cat-done-count" id="cdone-${cat.id}">${doneCount}</span>
+          <span class="cat-total-count">/ ${total}</span>
+          <div class="cat-bar-wrap"><div class="cat-bar-fill" id="cbar-${cat.id}" style="width:${total?doneCount/total*100:0}%"></div></div>
+        </div>
+      </div>
+      <div class="questions-list" id="qlist-${cat.id}"></div>`;
+
+    const qlist = el.querySelector('.questions-list');
+    let order = 1;
+    cat.concepts.forEach((concept, ci) => {
+      const div = document.createElement('div');
+      div.className = 'concept-divider';
+      div.innerHTML = `<span class="concept-label">${concept.name}</span>`;
+      qlist.appendChild(div);
+
+      concept.items.forEach((item, ii) => {
+        const id = buildId(cat.id, ci, ii);
+        const isDone = done.has(id);
+        const diffLabel = item.diff === 'F' ? 'Foundational' : item.diff === 'I' ? 'Intermediate' : 'Advanced';
+        const row = document.createElement('div');
+        row.className = 'q-row' + (isDone ? ' done' : '');
+        row.dataset.id = id;
+        row.dataset.diff = item.diff;
+        row.dataset.title = item.title.toLowerCase();
+        row.innerHTML = `
+          <div class="q-checkbox${isDone?' checked':''}" onclick="toggle('${id}',this)">${isDone?'✓':''}</div>
+          <span class="q-order">${order}</span>
+          <span class="diff-badge ${item.diff}">${diffLabel}</span>
+          <span class="q-title">${item.title}</span>
+          <span class="src-badge ${item.src}">${item.src}</span>
+          <a class="q-link${item.btn ? ' build' : ''}" href="${item.url}" target="_blank" rel="noopener">${item.btn || 'Read →'}</a>`;
+        qlist.appendChild(row);
+        order++;
+      });
+    });
+
+    container.appendChild(el);
+  });
+
+  applyFilters();
+  updateStats();
+}
+
+function toggleCat(id) {
+  const el = document.getElementById('cat-' + id);
+  el.classList.toggle('open');
+}
+
+function toggle(id, checkbox) {
+  if (done.has(id)) {
+    done.delete(id);
+    checkbox.classList.remove('checked');
+    checkbox.textContent = '';
+    checkbox.closest('.q-row').classList.remove('done');
+  } else {
+    done.add(id);
+    checkbox.classList.add('checked');
+    checkbox.textContent = '✓';
+    checkbox.closest('.q-row').classList.add('done');
+  }
+  localStorage.setItem(KEY, JSON.stringify([...done]));
+  updateStats();
+}
+
+function updateStats() {
+  const total = document.querySelectorAll('.q-row').length;
+  const doneCount = done.size;
+  const rem = total - doneCount;
+  const pct = total ? Math.round(doneCount / total * 100) : 0;
+  document.getElementById('done-count').textContent = doneCount;
+  document.getElementById('total-count').textContent = total;
+  document.getElementById('stat-done').textContent = doneCount;
+  document.getElementById('stat-rem').textContent = rem;
+  document.getElementById('stat-total').textContent = total;
+  document.getElementById('stat-pct').textContent = pct + '%';
+  document.getElementById('progress-bar').style.width = pct + '%';
+
+  DATA.forEach(cat => {
+    let catDone = 0, catTotal = 0;
+    cat.concepts.forEach((c, ci) => c.items.forEach((_, ii) => {
+      catTotal++;
+      if (done.has(buildId(cat.id, ci, ii))) catDone++;
+    }));
+    const doneEl = document.getElementById('cdone-' + cat.id);
+    const barEl = document.getElementById('cbar-' + cat.id);
+    if (doneEl) doneEl.textContent = catDone;
+    if (barEl) barEl.style.width = catTotal ? (catDone / catTotal * 100) + '%' : '0%';
+  });
+}
+
+function applyFilters() {
+  let anyVisible = false;
+  document.querySelectorAll('.q-row').forEach(row => {
+    const isDone = row.classList.contains('done');
+    const diff = row.dataset.diff;
+    const title = row.dataset.title;
+    let show = true;
+    if (activeFilter === 'todo' && isDone) show = false;
+    if (activeFilter === 'done' && !isDone) show = false;
+    if (activeDiff && diff !== activeDiff) show = false;
+    if (searchQ && !title.includes(searchQ)) show = false;
+    row.classList.toggle('hidden', !show);
+    if (show) anyVisible = true;
+  });
+
+  document.querySelectorAll('.category').forEach(cat => {
+    const rows = cat.querySelectorAll('.q-row:not(.hidden)');
+    cat.style.display = rows.length === 0 ? 'none' : '';
+  });
+
+  document.getElementById('empty-state').classList.toggle('show', !anyVisible);
+}
+
+document.querySelectorAll('.filter-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    activeFilter = btn.dataset.filter;
+    applyFilters();
+  });
+});
+
+document.querySelectorAll('.diff-filter-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const d = btn.dataset.diff;
+    if (activeDiff === d) {
+      activeDiff = null;
+      btn.classList.remove('active');
+    } else {
+      document.querySelectorAll('.diff-filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      activeDiff = d;
+    }
+    applyFilters();
+  });
+});
+
+document.getElementById('search').addEventListener('input', e => {
+  searchQ = e.target.value.toLowerCase().trim();
+  applyFilters();
+});
+
+document.getElementById('theme-btn').addEventListener('click', () => {
+  const html = document.documentElement;
+  const isDark = html.getAttribute('data-theme') === 'dark';
+  html.setAttribute('data-theme', isDark ? 'light' : 'dark');
+  document.getElementById('theme-btn').textContent = isDark ? '☀️' : '🌙';
+});
+
+document.getElementById('reset-btn').addEventListener('click', () => {
+  if (confirm('Reset all progress?')) {
+    done.clear();
+    localStorage.removeItem(KEY);
+    renderAll();
+  }
+});
+
+renderAll();
+</script>
+</body>
+</html>
